@@ -1,39 +1,24 @@
 {
   "name": "page-flip",
   "version": "2.0.7",
-  "main": "dist/js/page-flip.browser.js",
-  "browser": "dist/js/page-flip.browser.js",
+  "main": "dist/PageFlip.mjs",
+  "module": "dist/PageFlip.mjs",
+  "types": "dist/PageFlip.d.mts",
   "author": "oleg.litovski9@gmail.com",
   "license": "MIT",
   "description": "Powerful, simple and flexible JS Library for creating realistic and beautiful page turning effect",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nodlik/StPageFlip.git"
+    "url": "https://github.com/hiive/StPageFlip.git"
   },
   "publishConfig": {},
   "homepage": "https://nodlik.github.io/StPageFlip/",
-  "dependencies": {},
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^2.33.0",
-    "@typescript-eslint/parser": "^2.33.0",
-    "css-loader": "^3.5.3",
-    "eslint": "^7.0.0",
-    "eslint-plugin-typescript": "^0.14.0",
-    "prettier": "^2.0.5",
-    "rollup-plugin-postcss": "^3.1.1",
-    "rollup-plugin-terser": "^6.1.0",
-    "rollup-plugin-typescript2": "^0.27.1",
-    "style-loader": "^1.2.1",
-    "ts-loader": "^7.0.4",
-    "typedoc": "^0.17.8",
-    "typescript": "latest",
-    "webpack": "^4.43.0",
-    "webpack-cli": "^3.3.11"
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
   },
   "scripts": {
-    "eslint": "eslint . --ext .ts",
-    "build-global": "npx webpack",
-    "build": "rollup -c"
+    "build": "tsup src/PageFlip.ts --format esm --dts --clean --inject-style"
   },
   "keywords": [
     "typescript",

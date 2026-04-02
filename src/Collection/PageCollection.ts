@@ -67,7 +67,9 @@ export abstract class PageCollection {
             if (i < this.pages.length - 1) this.landscapeSpread.push([i, i + 1]);
             else {
                 this.landscapeSpread.push([i]);
-                this.pages[i].setDensity(PageDensity.HARD);
+                // Respect the page's original density — don't force hard
+                // on solo last pages. The consumer can set data-density="hard"
+                // explicitly if they want a hard back cover.
             }
         }
     }

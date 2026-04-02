@@ -166,10 +166,10 @@ export abstract class UI {
         };
     }
 
-    private checkTarget(targer: EventTarget): boolean {
+    private checkTarget(target: EventTarget): boolean {
         if (!this.app.getSettings().clickEventForward) return true;
 
-        if (['a', 'button'].includes((targer as HTMLElement).tagName.toLowerCase())) {
+        if (['a', 'button'].includes((target as HTMLElement).tagName.toLowerCase())) {
             return false;
         }
 
