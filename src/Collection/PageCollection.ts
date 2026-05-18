@@ -159,9 +159,10 @@ export abstract class PageCollection {
         const current = this.currentSpreadIndex;
 
         if (this.render.getOrientation() === Orientation.PORTRAIT) {
-            return direction === FlipDirection.FORWARD
-                ? this.pages[current].newTemporaryCopy()
-                : this.pages[current - 1];
+            if (this.render.isCurrentPageTurned(direction))
+                return this.pages[current].newTemporaryCopy();
+
+            return this.pages[direction === FlipDirection.FORWARD ? current + 1 : current - 1];
         } else {
             const spread =
                 direction === FlipDirection.FORWARD
@@ -284,8 +285,9 @@ export abstract class PageCollection {
                     this.render.setRightPage(this.pages[spread[0]]);
                 }
             } else {
-                this.render.setLeftPage(null);
-                this.render.setRightPage(this.pages[spread[0]]);
+                const { rightToLeft } = this.app.getSettings();
+                this.render.setLeftPage(rightToLeft ? this.pages[spread[0]] : null);
+                this.render.setRightPage(rightToLeft ? null : this.pages[spread[0]]);
             }
         }
 

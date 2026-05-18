@@ -29,8 +29,7 @@ export class CanvasRender extends Render {
     protected drawFrame(): void {
         this.clear();
 
-        if (this.orientation !== Orientation.PORTRAIT)
-            if (this.leftPage != null) this.leftPage.simpleDraw(PageOrientation.LEFT);
+        if (this.leftPage != null) this.leftPage.simpleDraw(PageOrientation.LEFT);
 
         if (this.rightPage != null) this.rightPage.simpleDraw(PageOrientation.RIGHT);
 
@@ -49,7 +48,8 @@ export class CanvasRender extends Render {
 
         if (this.orientation === Orientation.PORTRAIT) {
             this.ctx.beginPath();
-            this.ctx.rect(rect.left + rect.pageWidth, rect.top, rect.width, rect.height);
+            const left = rect.left + (this.getSettings().rightToLeft ? 0 : rect.pageWidth);
+            this.ctx.rect(left, rect.top, rect.pageWidth, rect.height);
             this.ctx.clip();
         }
     }

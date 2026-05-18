@@ -32,6 +32,12 @@ export interface FlipSetting {
 
     /** Enable switching to portrait mode */
     usePortrait: boolean;
+    /**
+     * The book is read from right to left. Pages keep their order from left to
+     * right, so that its first page is the last one. In portrait mode, the
+     * previous page is then uncovered by turning over the current one.
+     */
+    rightToLeft: boolean;
     /** Initial value to z-index */
     startZIndex: number;
     /** If this value is true, the parent element will be equal to the size of the book */
@@ -57,6 +63,14 @@ export interface FlipSetting {
 
     /** if this value is true, flipping by clicking on the whole book will be locked. Only on corners */
     disableFlipByClick: boolean;
+
+    /**
+     * Whether a press is on something that can be selected, such as text. The
+     * book then leaves the mouse to the browser until it is released, and on a
+     * touch screen only swipes turn the page. A click there is left to the
+     * application, which can pass it to PageFlip.flipAt().
+     */
+    isSelectable: ((event: MouseEvent | TouchEvent) => boolean) | null;
 }
 
 export class Settings {
@@ -72,6 +86,7 @@ export class Settings {
         drawShadow: true,
         flippingTime: 1000,
         usePortrait: true,
+        rightToLeft: false,
         startZIndex: 0,
         autoSize: true,
         maxShadowOpacity: 1,
@@ -82,6 +97,7 @@ export class Settings {
         useMouseEvents: true,
         showPageCorners: true,
         disableFlipByClick: false,
+        isSelectable: null,
     };
 
     /**
@@ -90,7 +106,7 @@ export class Settings {
      * @param userSetting
      * @returns {FlipSetting} Сonfiguration object
      */
-    public getSettings(userSetting: Record<string, number | string | boolean>): FlipSetting {
+    public getSettings(userSetting: Partial<FlipSetting>): FlipSetting {
         const result = this._default;
         Object.assign(result, userSetting);
 

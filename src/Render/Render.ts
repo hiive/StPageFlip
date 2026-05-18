@@ -236,13 +236,13 @@ export abstract class Render {
 
             left =
                 orientation === Orientation.PORTRAIT
-                    ? middlePoint.x - pageWidth / 2 - pageWidth
+                    ? this.getPortraitLeft(middlePoint.x, pageWidth)
                     : middlePoint.x - pageWidth;
         } else {
             if (blockWidth < pageWidth * 2) {
                 if (this.app.getSettings().usePortrait) {
                     orientation = Orientation.PORTRAIT;
-                    left = middlePoint.x - pageWidth / 2 - pageWidth;
+                    left = this.getPortraitLeft(middlePoint.x, pageWidth);
                 }
             }
         }
@@ -256,6 +256,21 @@ export abstract class Render {
         };
 
         return orientation;
+    }
+
+    /** Left side of the book in portrait mode, where only one half of it is in view */
+    private getPortraitLeft(middle: number, pageWidth: number): number {
+        return middle - pageWidth / 2 - (this.app.getSettings().rightToLeft ? 0 : pageWidth);
+    }
+
+    /**
+     * Whether the current page is turned over. In portrait mode this is so in
+     * one direction. In the other, the new page is laid over the current one.
+     */
+    public isCurrentPageTurned(direction: FlipDirection): boolean {
+        if (this.orientation !== Orientation.PORTRAIT) return true;
+
+        return (direction === FlipDirection.BACK) === this.app.getSettings().rightToLeft;
     }
 
     /**
@@ -397,8 +412,9 @@ export abstract class Render {
     public setFlippingPage(page: Page): void {
         if (page !== null)
             page.setOrientation(
-                this.direction === FlipDirection.FORWARD &&
-                    this.orientation !== Orientation.PORTRAIT
+                (this.orientation === Orientation.PORTRAIT
+                    ? this.app.getSettings().rightToLeft
+                    : this.direction === FlipDirection.FORWARD)
                     ? PageOrientation.LEFT
                     : PageOrientation.RIGHT
             );

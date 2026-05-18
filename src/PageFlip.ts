@@ -364,6 +364,16 @@ export class PageFlip extends EventObject {
     }
 
     /**
+     * Turn the page as a click does, towards the side that was clicked
+     *
+     * @param {number} clientX - Place of the click in the window
+     * @param {number} clientY
+     */
+    public flipAt(clientX: number, clientY: number): void {
+        this.flipController.flip(this.ui.getMousePos(clientX, clientY));
+    }
+
+    /**
      * Called when a finger / mouse moves
      *
      * @param {Point} pos - Touch position in coordinates relative to the book

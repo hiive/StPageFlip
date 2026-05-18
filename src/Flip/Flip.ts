@@ -386,9 +386,12 @@ export class Flip {
         const rect = this.getBoundsRect();
 
         if (this.render.getOrientation() === Orientation.PORTRAIT) {
-            if (touchPos.x - rect.pageWidth <= rect.width / 5) {
-                return FlipDirection.BACK;
-            }
+            // The current page is turned over from its greater part
+            const isBack = this.app.getSettings().rightToLeft
+                ? touchPos.x < rect.pageWidth - rect.width / 5
+                : touchPos.x - rect.pageWidth <= rect.width / 5;
+
+            if (isBack) return FlipDirection.BACK;
         } else if (touchPos.x < rect.width / 2) {
             return FlipDirection.BACK;
         }

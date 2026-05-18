@@ -3,6 +3,7 @@ import { Point } from '../BasicTypes';
 import { FlipSetting, SizeType } from '../Settings';
 import { FlipCorner, FlippingState } from '../Flip/Flip';
 import { Orientation } from '../Render/Render';
+import { Helper } from '../Helper';
 
 type SwipeData = {
     point: Point;
@@ -20,7 +21,12 @@ export abstract class UI {
     protected distElement: HTMLElement;
 
     private touchPoint: SwipeData = null;
+    private lastTouch: Point = null;
+    /** The mouse was pressed on something selectable, and hasn't been released. */
+    private isSelecting = false;
     private readonly swipeTimeout = 250;
+    /** A finger that moves less than this is holding still */
+    private readonly holdDistance = 10;
     private readonly swipeDistance: number;
 
     private onResize = (): void => {
@@ -157,7 +163,7 @@ export abstract class UI {
      * @param x
      * @param y
      */
-    private getMousePos(x: number, y: number): Point {
+    public getMousePos(x: number, y: number): Point {
         const rect = this.distElement.getBoundingClientRect();
 
         return {
@@ -176,7 +182,18 @@ export abstract class UI {
         return true;
     }
 
+    private isSelectable(e: MouseEvent | TouchEvent): boolean {
+        const { isSelectable } = this.app.getSettings();
+        return isSelectable !== null && isSelectable(e);
+    }
+
     private onMouseDown = (e: MouseEvent): void => {
+        if (this.isSelectable(e)) {
+            this.isSelecting = true;
+            // Unfold a page corner that the mouse has passed
+            this.app.userMove({ x: -1, y: -1 }, false);
+            return;
+        }
         if (this.checkTarget(e.target)) {
             const pos = this.getMousePos(e.clientX, e.clientY);
 
@@ -191,31 +208,48 @@ export abstract class UI {
             if (e.changedTouches.length > 0) {
                 const t = e.changedTouches[0];
                 const pos = this.getMousePos(t.clientX, t.clientY);
+                const isSelectable = this.isSelectable(e);
 
-                this.touchPoint = {
+                const touchPoint = {
                     point: pos,
                     time: Date.now(),
                 };
+                this.touchPoint = touchPoint;
+                this.lastTouch = pos;
 
                 // part of swipe detection
                 setTimeout(() => {
-                    if (this.touchPoint !== null) {
-                        this.app.startUserTouch(pos);
+                    if (this.touchPoint !== touchPoint) return;
+                    // Holding still selects
+                    if (
+                        isSelectable &&
+                        Helper.GetDistanceBetweenTwoPoint(pos, this.lastTouch) < this.holdDistance
+                    ) {
+                        this.touchPoint = null;
+                        return;
                     }
+                    this.app.startUserTouch(pos);
                 }, this.swipeTimeout);
 
+                // The browser makes clicks and selections only of touches it handles itself
+                if (isSelectable) return;
                 if (!this.app.getSettings().mobileScrollSupport) e.preventDefault();
             }
         }
     };
 
     private onMouseUp = (e: MouseEvent): void => {
+        this.isSelecting = false;
         const pos = this.getMousePos(e.clientX, e.clientY);
 
         this.app.userStop(pos);
     };
 
     private onMouseMove = (e: MouseEvent): void => {
+        // It can have been released outside the window
+        if (e.buttons === 0) this.isSelecting = false;
+        if (this.isSelecting) return;
+
         const pos = this.getMousePos(e.clientX, e.clientY);
 
         this.app.userMove(pos, false);
@@ -225,6 +259,7 @@ export abstract class UI {
         if (e.changedTouches.length > 0) {
             const t = e.changedTouches[0];
             const pos = this.getMousePos(t.clientX, t.clientY);
+            this.lastTouch = pos;
 
             if (this.app.getSettings().mobileScrollSupport) {
                 if (this.touchPoint !== null) {
