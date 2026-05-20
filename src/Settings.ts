@@ -38,6 +38,12 @@ export interface FlipSetting {
      * previous page is then uncovered by turning over the current one.
      */
     rightToLeft: boolean;
+    /**
+     * In portrait mode, the part of the page (from 0 to 1) that a page has to
+     * be dragged across for it to turn when it is let go. Dragged less, it
+     * falls back. In landscape mode a page turns once dragged past the spine.
+     */
+    portraitTurnThreshold: number;
     /** Initial value to z-index */
     startZIndex: number;
     /** If this value is true, the parent element will be equal to the size of the book */
@@ -87,6 +93,7 @@ export class Settings {
         flippingTime: 1000,
         usePortrait: true,
         rightToLeft: false,
+        portraitTurnThreshold: 1 / 3,
         startZIndex: 0,
         autoSize: true,
         maxShadowOpacity: 1,
@@ -116,6 +123,9 @@ export class Settings {
         if (result.width <= 0 || result.height <= 0) throw new Error('Invalid width or height');
 
         if (result.flippingTime <= 0) throw new Error('Invalid flipping time');
+
+        if (!(result.portraitTurnThreshold >= 0 && result.portraitTurnThreshold <= 1))
+            throw new Error('Invalid portrait turn threshold. It has to be from 0 to 1');
 
         if (result.size === SizeType.STRETCH) {
             if (result.minWidth <= 0) result.minWidth = 100;

@@ -4,6 +4,7 @@ import { Helper } from '../Helper';
 import { PageRect, Point } from '../BasicTypes';
 import { FlipCalculation } from './FlipCalculation';
 import { Page, PageDensity } from '../Page/Page';
+import { isTurnedOnRelease } from './TurnOnRelease';
 
 /**
  * Flipping direction
@@ -270,7 +271,15 @@ export class Flip {
 
         const y = this.calc.getCorner() === FlipCorner.BOTTOM ? rect.height : 0;
 
-        if (pos.x <= 0) this.animateFlippingTo(pos, { x: -rect.pageWidth, y }, true);
+        const isTurned = isTurnedOnRelease(
+            pos.x,
+            rect.pageWidth,
+            this.render.getOrientation() === Orientation.PORTRAIT,
+            this.render.isCurrentPageTurned(this.calc.getDirection()),
+            this.app.getSettings().portraitTurnThreshold
+        );
+
+        if (isTurned) this.animateFlippingTo(pos, { x: -rect.pageWidth, y }, true);
         else this.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
     }
 

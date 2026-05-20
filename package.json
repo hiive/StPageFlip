@@ -15,10 +15,12 @@
   "homepage": "https://nodlik.github.io/StPageFlip/",
   "devDependencies": {
     "tsup": "^8.5.1",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
   },
   "scripts": {
-    "build": "tsup src/PageFlip.ts --format esm --dts --clean --inject-style"
+    "build": "tsup src/PageFlip.ts --format esm --dts --clean --inject-style",
+    "test": "vitest run"
   },
   "keywords": [
     "typescript",
