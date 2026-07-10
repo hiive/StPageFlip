@@ -390,6 +390,12 @@ export class PageFlip extends EventObject {
         }
     }
 
+    /** Whether a click or a tap turns the page now (see FlipSetting.flipsOnClick) */
+    private flipsOnClick(): boolean {
+        const { flipsOnClick } = this.setting;
+        return flipsOnClick === null || flipsOnClick();
+    }
+
     /**
      * Сalled when the user has stopped touching
      *
@@ -401,8 +407,8 @@ export class PageFlip extends EventObject {
             this.isUserTouch = false;
 
             if (!isSwipe) {
-                if (!this.isUserMove) this.flipController.flip(pos);
-                else this.flipController.stopMove();
+                if (this.isUserMove) this.flipController.stopMove();
+                else if (this.flipsOnClick()) this.flipController.flip(pos);
             }
         }
     }

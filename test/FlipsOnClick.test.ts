@@ -1,0 +1,47 @@
+import { describe, expect, it, vi } from 'vitest';
+import { PageFlip } from '../src/PageFlip';
+
+/** A PageFlip with a stand-in for what turns its pages. */
+function pageFlip(flipsOnClick?: () => boolean) {
+    const app = new PageFlip(null as unknown as HTMLElement, {
+        width: 300,
+        height: 400,
+        ...(flipsOnClick ? { flipsOnClick } : {}),
+    });
+    const flipController = { flip: vi.fn(), fold: vi.fn(), stopMove: vi.fn() };
+    (app as unknown as { flipController: typeof flipController }).flipController = flipController;
+    return { app, flipController };
+}
+
+describe('a click on the book', () => {
+    it('turns the page by default', () => {
+        const { app, flipController } = pageFlip();
+        app.startUserTouch({ x: 10, y: 10 });
+        app.userStop({ x: 10, y: 10 });
+        expect(flipController.flip).toHaveBeenCalledOnce();
+    });
+
+    it('turns nothing while flipsOnClick says no, and turns again once it says yes', () => {
+        let flips = false;
+        const { app, flipController } = pageFlip(() => flips);
+        app.startUserTouch({ x: 10, y: 10 });
+        app.userStop({ x: 10, y: 10 });
+        expect(flipController.flip).not.toHaveBeenCalled();
+        expect(flipController.stopMove).not.toHaveBeenCalled();
+
+        flips = true;
+        app.startUserTouch({ x: 10, y: 10 });
+        app.userStop({ x: 10, y: 10 });
+        expect(flipController.flip).toHaveBeenCalledOnce();
+    });
+
+    it('still lets a dragged page fall where it is let go', () => {
+        const { app, flipController } = pageFlip(() => false);
+        app.startUserTouch({ x: 10, y: 10 });
+        app.userMove({ x: 100, y: 10 }, true);
+        app.userStop({ x: 100, y: 10 });
+        expect(flipController.fold).toHaveBeenCalled();
+        expect(flipController.stopMove).toHaveBeenCalledOnce();
+        expect(flipController.flip).not.toHaveBeenCalled();
+    });
+});

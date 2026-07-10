@@ -77,6 +77,13 @@ export interface FlipSetting {
      * application, which can pass it to PageFlip.flipAt().
      */
     isSelectable: ((event: MouseEvent | TouchEvent) => boolean) | null;
+
+    /**
+     * Whether a click or a tap on the book turns the page, asked at each one.
+     * When it says no, the page is turned by dragging it, by a swipe, or by the
+     * application. Null: a click turns it.
+     */
+    flipsOnClick: (() => boolean) | null;
 }
 
 export class Settings {
@@ -105,6 +112,7 @@ export class Settings {
         showPageCorners: true,
         disableFlipByClick: false,
         isSelectable: null,
+        flipsOnClick: null,
     };
 
     /**
