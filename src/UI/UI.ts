@@ -229,6 +229,8 @@ export abstract class UI {
                         return;
                     }
                     this.app.startUserTouch(pos);
+                    // A finger that has moved by now takes the page along from where it is
+                    this.app.userMove(this.lastTouch, true);
                 }, this.swipeTimeout);
 
                 // The browser makes clicks and selections only of touches it handles itself

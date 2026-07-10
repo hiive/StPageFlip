@@ -45,3 +45,12 @@ describe('a click on the book', () => {
         expect(flipController.flip).not.toHaveBeenCalled();
     });
 });
+
+describe('a page that is dragged', () => {
+    it('is turned the way that the place it was taken hold of says, wherever the finger is by then', () => {
+        const { app, flipController } = pageFlip();
+        app.startUserTouch({ x: 10, y: 20 });
+        app.userMove({ x: 200, y: 20 }, true);
+        expect(flipController.fold).toHaveBeenCalledWith({ x: 200, y: 20 }, { x: 10, y: 20 });
+    });
+});

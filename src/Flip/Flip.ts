@@ -62,12 +62,13 @@ export class Flip {
      * Called when the page folding (User drags page corner)
      *
      * @param globalPos - Touch Point Coordinates (relative window)
+     * @param heldAt - Where the page was taken hold of, which tells the way it is turned. By default, globalPos.
      */
-    public fold(globalPos: Point): void {
+    public fold(globalPos: Point, heldAt: Point = globalPos): void {
         this.setState(FlippingState.USER_FOLD);
 
         // If the process has not started yet
-        if (this.calc === null) this.start(globalPos);
+        if (this.calc === null) this.start(heldAt);
 
         this.do(this.render.convertToPage(globalPos));
     }
