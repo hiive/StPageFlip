@@ -8,7 +8,7 @@ function pageFlip(flipsOnClick?: () => boolean) {
         height: 400,
         ...(flipsOnClick ? { flipsOnClick } : {}),
     });
-    const flipController = { flip: vi.fn(), fold: vi.fn(), stopMove: vi.fn() };
+    const flipController = { flip: vi.fn(), fold: vi.fn(), stopMove: vi.fn(), cancelMove: vi.fn() };
     (app as unknown as { flipController: typeof flipController }).flipController = flipController;
     return { app, flipController };
 }
@@ -52,5 +52,29 @@ describe('a page that is dragged', () => {
         app.startUserTouch({ x: 10, y: 20 });
         app.userMove({ x: 200, y: 20 }, true);
         expect(flipController.fold).toHaveBeenCalledWith({ x: 200, y: 20 }, { x: 10, y: 20 });
+    });
+});
+
+describe('a page that is let go of without turning it', () => {
+    it('falls back, and the touch turns nothing when it ends', () => {
+        const { app, flipController } = pageFlip();
+        app.startUserTouch({ x: 10, y: 20 });
+        app.userMove({ x: 200, y: 20 }, true);
+        app.userCancel();
+        expect(flipController.cancelMove).toHaveBeenCalledOnce();
+        app.userMove({ x: 250, y: 20 }, true);
+        app.userStop({ x: 250, y: 20 });
+        expect(flipController.fold).toHaveBeenCalledOnce();
+        expect(flipController.stopMove).not.toHaveBeenCalled();
+        expect(flipController.flip).not.toHaveBeenCalled();
+    });
+
+    it('is not moved at all if it had not been', () => {
+        const { app, flipController } = pageFlip();
+        app.startUserTouch({ x: 10, y: 20 });
+        app.userCancel();
+        app.userStop({ x: 10, y: 20 });
+        expect(flipController.cancelMove).not.toHaveBeenCalled();
+        expect(flipController.flip).not.toHaveBeenCalled();
     });
 });

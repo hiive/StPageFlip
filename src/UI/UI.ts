@@ -203,7 +203,16 @@ export abstract class UI {
         }
     };
 
+    /** A second finger: the touch is for something else, such as zooming, and turns no page */
+    private isMultiTouch(e: TouchEvent): boolean {
+        if (e.touches.length < 2) return false;
+        this.touchPoint = null;
+        this.app.userCancel();
+        return true;
+    }
+
     private onTouchStart = (e: TouchEvent): void => {
+        if (this.isMultiTouch(e)) return;
         if (this.checkTarget(e.target)) {
             if (e.changedTouches.length > 0) {
                 const t = e.changedTouches[0];
@@ -225,6 +234,13 @@ export abstract class UI {
                         isSelectable &&
                         Helper.GetDistanceBetweenTwoPoint(pos, this.lastTouch) < this.holdDistance
                     ) {
+                        this.touchPoint = null;
+                        return;
+                    }
+                    // A finger that has gone up or down by now is not turning the page
+                    const dx = Math.abs(this.lastTouch.x - pos.x);
+                    const dy = Math.abs(this.lastTouch.y - pos.y);
+                    if (dy > dx && dy >= this.holdDistance) {
                         this.touchPoint = null;
                         return;
                     }
@@ -258,6 +274,7 @@ export abstract class UI {
     };
 
     private onTouchMove = (e: TouchEvent): void => {
+        if (this.isMultiTouch(e)) return;
         if (e.changedTouches.length > 0) {
             const t = e.changedTouches[0];
             const pos = this.getMousePos(t.clientX, t.clientY);

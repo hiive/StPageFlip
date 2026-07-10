@@ -402,6 +402,18 @@ export class PageFlip extends EventObject {
      * @param {Point} pos - Touch end position in coordinates relative to the book
      * @param {boolean} isSwipe - true if there was a mobile swipe event
      */
+    /**
+     * Let go of the page without turning it, as when a second finger shows that
+     * the touch is for something else, such as zooming. A page that was moved
+     * falls back.
+     */
+    public userCancel(): void {
+        if (!this.isUserTouch) return;
+        this.isUserTouch = false;
+        if (this.isUserMove) this.flipController.cancelMove();
+        this.isUserMove = false;
+    }
+
     public userStop(pos: Point, isSwipe = false): void {
         if (this.isUserTouch) {
             this.isUserTouch = false;

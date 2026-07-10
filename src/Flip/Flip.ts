@@ -284,6 +284,17 @@ export class Flip {
         else this.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
     }
 
+    /** Let the page that is being moved fall back, without turning it */
+    public cancelMove(): void {
+        if (this.calc === null) return;
+
+        const pos = this.calc.getPosition();
+        const rect = this.getBoundsRect();
+        const y = this.calc.getCorner() === FlipCorner.BOTTOM ? rect.height : 0;
+
+        this.animateFlippingTo(pos, { x: rect.pageWidth, y }, false);
+    }
+
     /**
      * Fold the corners of the book when the mouse pointer is over them.
      * Called when the mouse pointer is over the book without clicking
