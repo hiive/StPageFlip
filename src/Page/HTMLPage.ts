@@ -29,7 +29,7 @@ export class HTMLPage extends Page {
         }
 
         if (this.temporaryCopy === null) {
-            this.copiedElement = this.element.cloneNode(true) as HTMLElement;
+            this.copiedElement = HTMLPage.backOf(this.element);
             this.element.parentElement.appendChild(this.copiedElement);
 
             this.temporaryCopy = new HTMLPage(
@@ -40,6 +40,59 @@ export class HTMLPage extends Page {
         }
 
         return this.getTemporaryCopy();
+    }
+
+    /**
+     * The back of a page, as it is seen while the page is turned over in
+     * one-page mode: the page in its own colour, with what is on its front
+     * showing through faintly, mirrored.
+     *
+     * @param element - The page
+     */
+    public static backOf(element: HTMLElement): HTMLElement {
+        const back = element.cloneNode(false) as HTMLElement;
+        back.removeAttribute('id');
+        back.classList.add('--back');
+
+        const front = document.createElement('div');
+        front.className = 'stf__showThrough';
+        for (const child of Array.from(element.childNodes)) {
+            const copy = child.cloneNode(true);
+            front.appendChild(copy);
+            HTMLPage.copyDrawn(child, copy);
+        }
+        back.appendChild(front);
+
+        return back;
+    }
+
+    /**
+     * Gives a copy of a node what cloning leaves out: the contents of open
+     * shadow roots, with their style sheets, and what is drawn on canvases.
+     *
+     * @param from - The node copied
+     * @param to - Its copy
+     */
+    private static copyDrawn(from: Node, to: Node): void {
+        if (from instanceof HTMLCanvasElement && to instanceof HTMLCanvasElement) {
+            if (from.width > 0 && from.height > 0) to.getContext('2d')?.drawImage(from, 0, 0);
+            return;
+        }
+
+        if (from instanceof Element && to instanceof Element && from.shadowRoot) {
+            const root = to.shadowRoot ?? to.attachShadow({ mode: 'open' });
+            root.adoptedStyleSheets = [...from.shadowRoot.adoptedStyleSheets];
+            for (const child of Array.from(from.shadowRoot.childNodes)) {
+                const copy = child.cloneNode(true);
+                root.appendChild(copy);
+                HTMLPage.copyDrawn(child, copy);
+            }
+        }
+
+        const copies = to.childNodes;
+        from.childNodes.forEach((child, index) => {
+            if (copies[index]) HTMLPage.copyDrawn(child, copies[index]);
+        });
     }
 
     public getTemporaryCopy(): Page {
